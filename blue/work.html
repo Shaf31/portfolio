@@ -13,14 +13,23 @@
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
-<header class="tab-wrap">
-  <button type="button" class="tab" aria-expanded="false" aria-controls="sheet"><span>Shafey</span><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg></button>
-  <nav class="sheet" id="sheet" aria-label="Main">
+<header class="bar">
+  <a class="name" href="index.html"><span>Shafey</span><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg></a>
+  <nav class="links" aria-label="Main">
+    <a href="index.html">Home</a>
+    <div class="dd"><a href="work.html">Work</a><ul class="dd-menu"><li><a href="work-kvs.html">KVs</a></li><li><a href="work-social.html">Social Media</a></li><li><a href="work-posters.html">Posters</a></li><li><a href="work-retouching.html">Retouching</a></li><li><a href="work-logos.html">Logos &amp; Marks</a></li><li><a href="work-packaging.html">Packaging</a></li></ul></div>
+    <a href="about.html">About</a><a href="experience.html">Experience</a><a href="skills.html">Skills</a><a href="contact.html">Contact</a>
+  </nav>
+  <div class="bar-right">
+    <button type="button" class="theme-toggle pill">Dark mode</button>
+    <button type="button" class="menu-btn pill" aria-expanded="false" aria-controls="sheet">Menu</button>
+  </div>
+  <nav class="sheet noisy" id="sheet" aria-label="Menu">
     <div class="sheet-in">
       <div><p class="grp">Work</p><ul><li><a href="index.html">Home</a></li><li><a href="work.html">All work</a></li><li><a href="work-kvs.html">KVs</a></li><li><a href="work-social.html">Social Media</a></li><li><a href="work-posters.html">Posters</a></li><li><a href="work-retouching.html">Retouching</a></li><li><a href="work-logos.html">Logos &amp; Marks</a></li><li><a href="work-packaging.html">Packaging</a></li></ul></div>
       <div><p class="grp">About</p><ul><li><a href="about.html">About</a></li><li><a href="experience.html">Experience</a></li><li><a href="skills.html">Skills</a></li></ul></div>
       <div><p class="grp">Connect</p><ul><li><a href="contact.html">Contact</a></li><li><a href="https://www.behance.net/Elshaf3i" target="_blank" rel="noopener">Behance</a></li><li><a href="https://www.instagram.com/shaf3i.a.s/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://www.linkedin.com/in/elshafey/" target="_blank" rel="noopener">LinkedIn</a></li></ul>
-        <button type="button" class="theme-toggle pill">Dark mode</button></div>
+        <button type="button" class="theme-toggle pill light">Dark mode</button></div>
     </div>
   </nav>
 </header>
@@ -57,7 +66,7 @@
   <a class="pill" href="work-packaging.html">See all Packaging</a>
 </section>
 </main>
-<section class="cta">
+<section class="cta noisy">
   <div class="glow" aria-hidden="true"></div>
   <p class="kicker"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg> Contact</p>
   <h2>Got a brief?</h2>
