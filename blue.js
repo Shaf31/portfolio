@@ -12,7 +12,7 @@
   function setMenu(open) { sheet.classList.toggle('open', open); mb.setAttribute('aria-expanded', open ? 'true' : 'false'); mb.textContent = open ? 'Close' : 'Menu'; }
   mb.addEventListener('click', function () { setMenu(!sheet.classList.contains('open')); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet.classList.contains('open')) { setMenu(false); mb.focus(); } });
-  var here = location.pathname.split('/').pop() || 'index.html';
+  var here = location.pathname.split('/').pop() || 'home.html';
   [].forEach.call(document.querySelectorAll('.links a, .sheet a'), function (a) { if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page'); });
 
   /* hero: one block that reacts to the pointer, clicks and holds */

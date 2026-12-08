@@ -4,9 +4,11 @@ Static HTML, CSS and vanilla JS, published by GitHub Pages from `main` at https:
 
 ## Structure
 - `index.html`: landing page ("Two Personalities One Destination"). Links to the two versions and to `contact-me.html` (black, minimal contact page).
-- **Bold** (neobrutalist): `home.html`, `about.html`, `work.html` + `work-<sector>.html`, `experience.html`, `skills.html`, `contact.html`. Styles in `style.css`, theme in `theme.js`.
+- **Bold** (the electric blue version: grainy paper, ultramarine, sharp corners, interactive hero): `home.html`, `about.html`, `work.html` + `work-<sector>.html`, `experience.html`, `skills.html`, `contact.html`. Styles in `blue.css`, behaviour in `blue.js`, theme in `theme.js`.
 - **Calm** (minimal): the same pages inside `calm/`, styles in `calm/v2.css`.
+- `bold-archive/`: the previous neobrutalist Bold, kept as is with `noindex`. Nothing links to it; do not update it.
 - Work images: `assets/work/hd/full` (up to 2400px) and `assets/work/hd/thumb` (720px), listed in `assets/work/hd/manifest.json`. Client marks: `assets/clients/`.
+- Work is sorted by shape: anything not horizontal goes in Social Media (except Posters and Packaging); wide pieces go in KVs.
 
 ## Rules from the owner
 - Any change made to one version must also be made to the other, adapted to that version's own style and layout.
