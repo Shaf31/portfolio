@@ -7,7 +7,7 @@
 <meta name="description" content="Elshafey Ahmed, senior graphic designer. Two portfolios, Bold and Calm." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Mrs+Saint+Delafield&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Mrs+Saint+Delafield&family=Inter:wght@300;400;500&family=Anton&family=Source+Code+Pro:wght@400&display=swap" rel="stylesheet" />
 <style>
   :root {
     --blood: #8a0b0b; --blood-deep: #2a0506; --paper: #f7f2ec; --ink: #1a1414; --muted: #6f6461;
@@ -71,11 +71,61 @@
     .social svg { width: 17px; height: 17px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* hover preview: the landing takes on the look of the version you point at */
+  .card { --t-ink: var(--ink); --t-head: var(--blood); --t-script: var(--blood); --t-muted: var(--muted); transition: color .5s ease; }
+  .bg { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+  .bg-bold { background: radial-gradient(60% 70% at 74% 24%, #ffffff 0%, #d9daff 12%, #8889e3 30%, #2b2de8 62%, #1a1bb0 100%); }
+  .bg-bold::after { content: ''; position: absolute; inset: -10%; opacity: .55; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain 1s steps(3) infinite; }
+  @keyframes grain { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(-3%, 2%); } 66% { transform: translate(2%, -3%); } }
+  .bg-calm { background: #ffffff; }
+  .bg-calm::after { content: ''; position: absolute; left: clamp(18px, 4vw, 64px); right: clamp(18px, 4vw, 64px); top: 96px; height: 1px; background: rgba(11, 11, 11, .14); }
+  .bar, .poster, .menu { position: relative; z-index: 1; }
+  .card[data-look="bold"] .bg-bold, .card[data-look="calm"] .bg-calm { opacity: 1; }
+  .card[data-look="bold"] { --t-ink: #ffffff; --t-head: #ffffff; --t-script: #c9cbf4; --t-muted: #c9cbf4; color: #fff; }
+  .card[data-look="calm"] { --t-ink: #0b0b0b; --t-head: #0b0b0b; --t-script: #75756e; --t-muted: #75756e; color: #0b0b0b; }
+  .burger span { background: var(--t-ink); box-shadow: 0 -8px 0 var(--t-ink), 0 8px 0 var(--t-ink); transition: background .5s, box-shadow .5s; }
+  h1 { color: var(--t-head); transition: color .5s ease, opacity .16s ease, transform .5s cubic-bezier(.22, 1, .36, 1); }
+  h1 .sm { color: var(--t-script); transition: color .5s ease; }
+  .ways { color: var(--t-ink); transition: color .5s ease; }
+  .ways span { color: var(--t-muted); }
+  /* keep the headline area a fixed size so the links never move under the cursor */
+  .hero { height: min(78svh, 760px); justify-content: center; }
+  .hl { flex: 1; display: grid; place-items: center; width: 100%; }
+  .card.swap h1 { opacity: 0; transform: translateY(6px); }
+  /* Bold type: condensed capitals, white */
+  .card[data-type="bold"] .brand { font-family: 'Anton', sans-serif; font-style: normal; text-transform: uppercase; letter-spacing: .02em; font-size: clamp(1.4rem, 2.4vw, 2rem); }
+  .card[data-type="bold"] h1 { font-family: 'Anton', sans-serif; font-size: clamp(2.6rem, min(12.6vw, 16svh), 12rem); line-height: .86; letter-spacing: 0; }
+  .card[data-type="bold"] h1 .sm { font-family: 'Mrs Saint Delafield', cursive; font-size: .9em; transform: rotate(-4deg); }
+  .card[data-type="bold"] .ways { font-family: 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  .card[data-type="bold"] .ways a:hover { color: #fff; font-style: normal; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  /* Calm type: thin sans, sentence case, mono labels */
+  .card[data-type="calm"] .brand { font-family: 'Inter', sans-serif; font-style: normal; font-weight: 500; font-size: clamp(1rem, 1.4vw, 1.2rem); letter-spacing: .01em; }
+  .card[data-type="calm"] h1 { font-family: 'Inter', sans-serif; font-weight: 300; text-transform: none; font-size: clamp(2.2rem, min(9.6vw, 13svh), 9.6rem); line-height: 1; letter-spacing: -.045em; }
+  .card[data-type="calm"] h1 .sm { font-family: 'Inter', sans-serif; font-weight: 300; font-size: .5em; letter-spacing: -.03em; margin-top: .3em; }
+  .card[data-type="calm"] .ways { font-family: 'Source Code Pro', monospace; text-transform: uppercase; letter-spacing: .08em; font-size: clamp(1rem, 1.4vw, 1.2rem); }
+  .card[data-type="calm"] .ways a:hover { color: #0b0b0b; font-style: normal; text-decoration: underline; text-underline-offset: 6px; }
+  /* fixed link boxes: the links stay put whatever the font */
+  .ways { height: 3rem; align-items: center; }
+  .ways a { display: inline-grid; place-items: center; width: clamp(96px, 8.4vw, 136px); height: 3rem; text-align: center; }
+  .ways a[href="home.html"] { justify-items: end; }
+  .ways a[href="calm/index.html"] { justify-items: start; }
+  .card[data-type="calm"] .ways a, .card[data-type="calm"] .ways a:hover { color: #0b0b0b; }
+  .star-hint { position: absolute; z-index: 1; right: 14%; top: 22%; width: 56px; height: 56px; fill: #fff; opacity: 0; transform: scale(.4) rotate(-45deg); transition: opacity .5s, transform .8s cubic-bezier(.34, 1.56, .64, 1); pointer-events: none; }
+  .card[data-look="bold"] .star-hint { opacity: .95; transform: scale(1) rotate(0deg); animation: spin 12s linear infinite; }
+  @keyframes spin { to { rotate: 360deg; } }
+  .social a:hover { background: var(--t-head); color: var(--paper); }
+  .card[data-look="bold"] .social a:hover { color: #2b2de8; }
+  @media (prefers-reduced-motion: reduce) { .bg-bold::after, .card[data-look="bold"] .star-hint { animation: none; } }
 </style>
 </head>
 <body>
 <div class="stage">
   <div class="card">
+    <div class="bg bg-bold" aria-hidden="true"></div><div class="bg bg-calm" aria-hidden="true"></div>
+    <svg class="star-hint" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg>
     <header class="bar">
       <button type="button" class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span></button>
       <p class="brand">Elshafey Ahmed</p>
@@ -94,7 +144,7 @@
 
     <main class="poster">
       <div class="hero">
-        <h1><span>Two</span><span>Personalities</span><span class="sm">One destination</span></h1>
+        <div class="hl"><h1><span>Two</span><span>Personalities</span><span class="sm">One destination</span></h1></div>
         <nav class="ways" aria-label="Choose a portfolio"><a href="home.html">Bold</a><span aria-hidden="true">/</span><a href="calm/index.html">Calm</a></nav>
       </div>
     </main>
@@ -126,6 +176,24 @@
     burger.addEventListener('click', open);
     close.addEventListener('click', shut);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) shut(); });
+  })();
+
+  (function () {
+    var card = document.querySelector('.card'), ways = document.querySelector('.ways'), cur = '', t1 = null, t2 = null;
+    function look(v) {
+      if (v === cur) return; cur = v;
+      clearTimeout(t1); clearTimeout(t2);
+      if (v) card.dataset.look = v; else delete card.dataset.look;
+      card.classList.add('swap');
+      t1 = setTimeout(function () { if (v) card.dataset.type = v; else delete card.dataset.type; card.classList.remove('swap'); }, 170);
+    }
+    [].forEach.call(ways.querySelectorAll('a'), function (a) {
+      var v = a.getAttribute('href').indexOf('calm') > -1 ? 'calm' : 'bold';
+      a.addEventListener('mouseenter', function () { clearTimeout(t2); look(v); });
+      a.addEventListener('focus', function () { look(v); });
+      a.addEventListener('blur', function () { look(''); });
+    });
+    ways.addEventListener('mouseleave', function () { t2 = setTimeout(function () { look(''); }, 220); });
   })();
 </script>
 </body>
