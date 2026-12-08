@@ -87,38 +87,43 @@
   .card[data-look="bold"] { --t-ink: #ffffff; --t-head: #ffffff; --t-script: #c9cbf4; --t-muted: #c9cbf4; color: #fff; }
   .card[data-look="calm"] { --t-ink: #0b0b0b; --t-head: #0b0b0b; --t-script: #75756e; --t-muted: #75756e; color: #0b0b0b; }
   .burger span { background: var(--t-ink); box-shadow: 0 -8px 0 var(--t-ink), 0 8px 0 var(--t-ink); transition: background .5s, box-shadow .5s; }
-  h1 { color: var(--t-head); transition: color .5s ease, opacity .16s ease, transform .5s cubic-bezier(.22, 1, .36, 1); }
-  h1 .sm { color: var(--t-script); transition: color .5s ease; }
   .ways { color: var(--t-ink); transition: color .5s ease; }
   .ways span { color: var(--t-muted); }
   /* keep the headline area a fixed size so the links never move under the cursor */
   .hero { height: min(78svh, 760px); justify-content: center; }
   .hl { flex: 1; display: grid; place-items: center; width: 100%; }
-  .card.swap h1 { opacity: 0; transform: translateY(6px); }
-  /* Bold type: condensed capitals, white */
-  .card[data-type="bold"] .brand { font-family: 'Anton', sans-serif; font-style: normal; text-transform: uppercase; letter-spacing: .02em; font-size: clamp(1.4rem, 2.4vw, 2rem); }
-  .card[data-type="bold"] h1 { font-family: 'Anton', sans-serif; font-size: clamp(2.6rem, min(12.6vw, 16svh), 12rem); line-height: .86; letter-spacing: 0; }
-  .card[data-type="bold"] h1 .sm { font-family: 'Mrs Saint Delafield', cursive; font-size: .9em; transform: rotate(-4deg); }
-  .card[data-type="bold"] .ways { font-family: 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
-  .card[data-type="bold"] .ways a:hover { color: #fff; font-style: normal; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
-  /* Calm type: thin sans, sentence case, mono labels */
-  .card[data-type="calm"] .brand { font-family: 'Inter', sans-serif; font-style: normal; font-weight: 500; font-size: clamp(1rem, 1.4vw, 1.2rem); letter-spacing: .01em; }
-  .card[data-type="calm"] h1 { font-family: 'Inter', sans-serif; font-weight: 300; text-transform: none; font-size: clamp(2.2rem, min(9.6vw, 13svh), 9.6rem); line-height: 1; letter-spacing: -.045em; }
-  .card[data-type="calm"] h1 .sm { font-family: 'Inter', sans-serif; font-weight: 300; font-size: .5em; letter-spacing: -.03em; margin-top: .3em; }
-  .card[data-type="calm"] .ways { font-family: 'Source Code Pro', monospace; text-transform: uppercase; letter-spacing: .08em; font-size: clamp(1rem, 1.4vw, 1.2rem); }
-  .card[data-type="calm"] .ways a:hover { color: #0b0b0b; font-style: normal; text-decoration: underline; text-underline-offset: 6px; }
+  /* three versions of the headline and name sit on top of each other and crossfade */
+  .hl, .brand { display: grid; place-items: center; }
+  .hl > .v, .brand > .v { grid-area: 1 / 1; transition: opacity .45s ease, transform .6s cubic-bezier(.22, 1, .36, 1), filter .45s ease; }
+  .v-bold, .v-calm { opacity: 0; filter: blur(6px); transform: scale(.98); }
+  .card[data-look="bold"] .v-base, .card[data-look="calm"] .v-base { opacity: 0; filter: blur(6px); transform: scale(1.02); }
+  .card[data-look="bold"] .v-bold, .card[data-look="calm"] .v-calm { opacity: 1; filter: none; transform: none; }
+  .h1 { text-align: center; line-height: .84; }
+  .h1 span { display: block; }
+  .v-bold.h1 { font-family: 'Anton', sans-serif; color: #fff; text-transform: uppercase; font-size: clamp(2.6rem, min(12.6vw, 16svh), 12rem); line-height: .86; }
+  .v-bold.h1 .sm { font-family: 'Mrs Saint Delafield', cursive; text-transform: none; color: #c9cbf4; font-size: .9em; line-height: 1.1; transform: rotate(-4deg); }
+  .v-calm.h1 { font-family: 'Inter', sans-serif; font-weight: 300; color: #0b0b0b; font-size: clamp(2.2rem, min(9.6vw, 13svh), 9.6rem); line-height: 1; letter-spacing: -.045em; }
+  .v-calm.h1 .sm { color: #75756e; font-size: .5em; letter-spacing: -.03em; margin-top: .3em; }
+  .brand .v-bold { font-family: 'Anton', sans-serif; font-style: normal; text-transform: uppercase; letter-spacing: .02em; font-size: .78em; color: #fff; }
+  .brand .v-calm { font-family: 'Inter', sans-serif; font-style: normal; font-weight: 500; font-size: .5em; letter-spacing: .01em; color: #0b0b0b; }
+  .brand > .v { white-space: nowrap; }
+  /* links: Bold and Calm type, in fixed boxes */
+  .card[data-look="bold"] .ways { font-family: 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  .card[data-look="bold"] .ways a:hover { color: #fff; font-style: normal; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .card[data-look="calm"] .ways { font-family: 'Source Code Pro', monospace; text-transform: uppercase; letter-spacing: .08em; font-size: clamp(1rem, 1.4vw, 1.2rem); }
+  .card[data-look="calm"] .ways a:hover { color: #0b0b0b; font-style: normal; text-decoration: underline; text-underline-offset: 6px; }
   /* fixed link boxes: the links stay put whatever the font */
   .ways { height: 3rem; align-items: center; }
   .ways a { display: inline-grid; place-items: center; width: clamp(96px, 8.4vw, 136px); height: 3rem; text-align: center; }
   .ways a[href="home.html"] { justify-items: end; }
   .ways a[href="calm/index.html"] { justify-items: start; }
-  .card[data-type="calm"] .ways a, .card[data-type="calm"] .ways a:hover { color: #0b0b0b; }
+  .card[data-look="calm"] .ways a, .card[data-look="calm"] .ways a:hover { color: #0b0b0b; }
   .star-hint { position: absolute; z-index: 1; right: 14%; top: 22%; width: 56px; height: 56px; fill: #fff; opacity: 0; transform: scale(.4) rotate(-45deg); transition: opacity .5s, transform .8s cubic-bezier(.34, 1.56, .64, 1); pointer-events: none; }
   .card[data-look="bold"] .star-hint { opacity: .95; transform: scale(1) rotate(0deg); animation: spin 12s linear infinite; }
   @keyframes spin { to { rotate: 360deg; } }
   .social a:hover { background: var(--t-head); color: var(--paper); }
   .card[data-look="bold"] .social a:hover { color: #2b2de8; }
-  @media (prefers-reduced-motion: reduce) { .bg-bold::after, .card[data-look="bold"] .star-hint { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .bg-bold::after, .card[data-look="bold"] .star-hint { animation: none; } .hl > .v, .brand > .v { filter: none !important; transform: none !important; } }
 </style>
 </head>
 <body>
@@ -128,7 +133,7 @@
     <svg class="star-hint" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg>
     <header class="bar">
       <button type="button" class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span></button>
-      <p class="brand">Elshafey Ahmed</p>
+      <p class="brand"><span class="v v-base">Elshafey Ahmed</span><span class="v v-bold" aria-hidden="true">Elshafey Ahmed</span><span class="v v-calm" aria-hidden="true">Elshafey Ahmed</span></p>
       <nav class="social" aria-label="Social profiles">
         <a href="https://www.behance.net/Elshaf3i" target="_blank" rel="noopener" aria-label="Behance">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.6 11.4c.9-.4 1.4-1.2 1.4-2.2C10 7.3 8.6 6.5 6.8 6.5H2v11h5c2 0 3.6-1 3.6-3.1 0-1.4-.7-2.6-2-3zM4.3 8.3h2.2c.8 0 1.5.2 1.5 1.1 0 .8-.6 1.1-1.4 1.1H4.3V8.3zm2.5 7.4H4.3v-2.9h2.5c1 0 1.6.4 1.6 1.5s-.7 1.4-1.6 1.4zM18.2 9.6c-2.5 0-4.1 1.8-4.1 4.1 0 2.4 1.5 4.1 4.1 4.1 1.9 0 3.2-.9 3.8-2.7h-2c-.2.7-1 1-1.7 1-1.2 0-1.9-.7-2-1.9H22c.2-2.6-1.3-4.6-3.8-4.6zm-1.9 3.2c.1-1 .7-1.6 1.8-1.6 1 0 1.6.6 1.7 1.6h-3.5zM15.3 7h5.2v1.3h-5.2z"/></svg>
@@ -144,7 +149,7 @@
 
     <main class="poster">
       <div class="hero">
-        <div class="hl"><h1><span>Two</span><span>Personalities</span><span class="sm">One destination</span></h1></div>
+        <div class="hl"><h1 class="v v-base"><span>Two</span><span>Personalities</span><span class="sm">One destination</span></h1><p class="h1 v v-bold" aria-hidden="true"><span>Two</span><span>Personalities</span><span class="sm">One destination</span></p><p class="h1 v v-calm" aria-hidden="true"><span>Two</span><span>Personalities</span><span class="sm">One destination</span></p></div>
         <nav class="ways" aria-label="Choose a portfolio"><a href="home.html">Bold</a><span aria-hidden="true">/</span><a href="calm/index.html">Calm</a></nav>
       </div>
     </main>
@@ -181,11 +186,11 @@
   (function () {
     var card = document.querySelector('.card'), ways = document.querySelector('.ways'), cur = '', t1 = null, t2 = null;
     function look(v) {
-      if (v === cur) return; cur = v;
-      clearTimeout(t1); clearTimeout(t2);
+      if (v === cur) return; cur = v; clearTimeout(t1);
       if (v) card.dataset.look = v; else delete card.dataset.look;
-      card.classList.add('swap');
-      t1 = setTimeout(function () { if (v) card.dataset.type = v; else delete card.dataset.type; card.classList.remove('swap'); }, 170);
+    }
+    if (document.fonts && document.fonts.load) {
+      ['400 1em Anton', '300 1em Inter', '500 1em Inter', '400 1em "Source Code Pro"', '400 1em "Mrs Saint Delafield"'].forEach(function (f) { document.fonts.load(f); });
     }
     [].forEach.call(ways.querySelectorAll('a'), function (a) {
       var v = a.getAttribute('href').indexOf('calm') > -1 ? 'calm' : 'bold';
