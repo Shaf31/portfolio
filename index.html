@@ -80,13 +80,30 @@
     <p id="sent" role="status" hidden>Your email app should be opening with the message ready. Nothing opened? Write to ellshaffey@outlook.com.</p>
   </form>
 </div></section>
+
+<section class="view page" id="v-download" aria-label="Download"><div class="col">
+  <h2>Download</h2>
+  <a class="cover" href="#preview" aria-label="Preview the PDF"><img src="assets/pdf/pages/001.webp" width="1920" height="1080" alt="Cover of the portfolio PDF" loading="lazy" /></a>
+  <p class="mid">My full portfolio in one PDF, 121 pages and 25 MB. <a class="ov" href="assets/pdf/Elshafey-Ahmed-Portfolio.pdf" download="Elshafey Ahmed Portfolio.pdf">Download the PDF</a> or <a class="ov" href="#preview">preview it</a> first.</p>
+</div></section>
+
+<section class="view pdf" id="v-preview" aria-label="Preview PDF">
+  <div class="sheet" id="sheet"><img id="leaf" width="1920" height="1080" alt="" draggable="false" /></div>
+  <div class="pbar">
+    <div class="psec" id="psec"></div>
+    <button type="button" class="ic" id="pprev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <input type="range" id="prange" min="1" max="121" value="1" aria-label="Page" />
+    <button type="button" class="ic" id="pnext" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+    <p class="caps" id="pcount" aria-live="polite"></p><a class="caps" href="assets/pdf/Elshafey-Ahmed-Portfolio.pdf" download="Elshafey Ahmed Portfolio.pdf">Download PDF</a>
+  </div>
+</section>
 </main>
 
 <nav class="menu" id="menu" aria-label="Menu">
   <button type="button" class="ic" id="menu-x" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
   <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg><input type="search" id="q" placeholder="Find a client" aria-label="Find a client" autocomplete="off" /></label>
   <div id="acc"></div>
-  <ul class="plain"><li><a href="#about">About</a></li><li><a href="#experience">Experience</a></li><li><a href="#skills">Skills</a></li><li><a href="#contact">Contact</a></li></ul>
+  <ul class="plain"><li><a href="#about">About</a></li><li><a href="#experience">Experience</a></li><li><a href="#skills">Skills</a></li><li><a href="#contact">Contact</a></li><li><a href="#download">Download</a></li><li><a href="#preview">Preview PDF</a></li></ul>
   <p class="caps small">Other version</p>
   <p class="row"><a href="calm/index.html">Calm</a></p>
   <p class="caps small">Find me</p>

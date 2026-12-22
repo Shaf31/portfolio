@@ -182,3 +182,11 @@ h1 { font-weight: 300; font-size: clamp(2.6rem, 7.4vw, 6.6rem); line-height: 1.0
   .skill-list li { grid-template-columns: 2.6rem minmax(0, 1fr); }
   .cf-pair { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* the PDF, one page under the other */
+.sheets { display: grid; gap: clamp(12px, 1.6vw, 24px); padding-bottom: clamp(48px, 7vw, 96px); scroll-margin-top: 90px; }
+.sheets .label { margin-bottom: 0; }
+.sheets img { display: block; width: 100%; height: auto; background: var(--rule); }
+.intro .links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; }
+.top nav a { white-space: nowrap; }
+@media (max-width: 900px) { .sheets { scroll-margin-top: 112px; } }
