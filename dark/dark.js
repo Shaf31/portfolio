@@ -66,7 +66,7 @@ let WW = 0, WH = 0, focusOn = -1, rootX = 0; const secPos = [], lines = S.map(()
         }
         y = kids.length ? ky - 20 : y + 178;
       });
-      L(`M${fx} ${busY}V${lastY}`, .25); WH = Math.max(WH, y);
+      L(`M${fx} ${busY}V${lastY}`, .25); WH = Math.max(WH, y); secPos[si].b = Math.max(secPos[si].b || 0, y);
     }
     L(`M${Math.min(feeds[0], mid)} ${busY}H${Math.max(feeds[feeds.length - 1], mid)}`, .15); L(`M${mid} 264V${busY}`, .1);
     x += cols * CW + 90; col += cols;
@@ -81,7 +81,7 @@ function light() { world.querySelectorAll('[data-s]').forEach(e => e.classList.t
 
 const cam = { x: rootX, y: 480, z: 1, tx: rootX, ty: 480, tz: 1, rx: 0, ry: 0, trx: 0, try_: 0 };
 const minZ = () => Math.max(.1, Math.min((innerWidth - 60) / WW, (innerHeight - 110) / WH));
-function clamp() { cam.tz = Math.min(1.8, Math.max(minZ(), cam.tz)); const hx = innerWidth / 2 / cam.tz, hy = innerHeight / 2 / cam.tz, e = 90, t = 76 / cam.tz, keep = (v, a, b) => a > b ? (a + b) / 2 : Math.min(b, Math.max(a, v)); cam.tx = keep(cam.tx, hx - e, WW - hx + e); cam.ty = keep(cam.ty, hy - t, WH - hy + e); }
+function clamp() { cam.tz = Math.min(1.8, Math.max(minZ(), cam.tz)); const hx = innerWidth / 2 / cam.tz, hy = innerHeight / 2 / cam.tz, e = 90, t = 76 / cam.tz, keep = (v, a, b) => a > b ? (a + b) / 2 : Math.min(b, Math.max(a, v)); cam.tx = keep(cam.tx, hx - e, WW - hx + e); const low = Math.max(700, ...secPos.filter(p => Math.abs(p.x - cam.tx) < p.w / 2 + 70).map(p => p.b)); cam.ty = keep(cam.ty, hy - t, hx * 2 > WW ? WH - hy + e : Math.max(hy - t, low - hy + e)); }
 function fly(i) { const p = i < 0 ? null : secPos[i]; cam.tz = small() ? .66 : p ? Math.min(1, Math.max(.62, innerWidth * .88 / p.w)) : Math.min(1.05, Math.max(.6, innerWidth / 1760)); cam.tx = p ? p.x : rootX; cam.ty = innerHeight / 2 / cam.tz + (p ? 135 - 76 / cam.tz : -70); clamp(); }
 (function tick() {
   requestAnimationFrame(tick); if (view !== 'tree') return;
