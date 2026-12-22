@@ -5,7 +5,7 @@ S.forEach((s, si) => { s.n = s.clients.reduce((a, c) => a + c.items.length, 0); 
 clients.forEach(c => c.also = clients.filter(d => d !== c && d.name === c.name));
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const small = () => innerWidth <= 860;
+const small = () => innerWidth <= 860 && innerWidth < innerHeight;
 let picked = -1, view = 'intro';
 
 /* ---------- letters and ovals ---------- */
@@ -35,18 +35,20 @@ petals.forEach((p, i) => { p.onclick = () => pick(picked === i ? -1 : i); p.onke
 $('go').onclick = () => { focusOn = picked; location.hash = 'tree'; };
 
 /* ---------- the tree ---------- */
-const world = $('world'), CW = 312, CH = 372, order = [[3, 2], [0, 3], [2, 1], [1, 5], [4, 2], [5, 1]], parts = S.map(() => []);
+const world = $('world'), CW = 306, order = [[3, 2], [0, 3], [2, 1], [1, 5], [4, 2], [5, 1]], parts = S.map(() => []);
 let WW = 0, WH = 0, focusOn = -1, rootX = 0; const secPos = [], lines = S.map(() => []), dots = S.map(() => []);
 (function build() {
-  let h = '', col = 0, x = 120; const TOP = 420, tile = (it, w, ht, X, Y, c, i, dl) => {
+  let h = '', col = 0, x = 120; const TOP = 356, tile = (it, w, ht, X, Y, c, i, dl) => {
     const k = it[5], cx = k % WORK.cols, cy = k / WORK.cols | 0;
     return `<button type="button" class="node" tabindex="${i === 1 || c.items.length === 1 ? 0 : -1}" data-c="${clients.indexOf(c)}" data-i="${i}" data-s="${c.si}" aria-label="${esc(c.name + ', ' + it[3])}" style="left:${X}px;top:${Y}px;width:${w}px;height:${ht}px;background-size:${WORK.cols * w}px ${WORK.rows * ht}px;background-position:${-cx * w}px ${-cy * ht}px;--dl:${dl}s"></button>`; };
-  const jig = [0, 74, 30, 104, 16];
+  const jig = [0, 58, 22, 80, 10];
   order.forEach(([si, cols]) => {
-    const s = S[si], x0 = x, mid = x0 + (cols * CW - 40) / 2; secPos[si] = { x: mid, y: 230, w: cols * CW };
-    const L = (d, dl) => lines[si].push([d, dl]), busY = 330, feeds = [];
+    const s = S[si], x0 = x, mid = x0 + (cols * CW - 40) / 2; secPos[si] = { x: mid, y: 208, w: cols * CW - 40 };
+    const L = (d, dl) => lines[si].push([d, dl]), busY = 298, feeds = [], ht = c => c.items.length > 1 ? (Math.ceil(Math.min(c.items.length - 1, si === 2 ? 10 : 3) / 3) * 152 + 156) : 178,
+      fill = Array.from({ length: cols }, (_, c) => ({ h: jig[(c + si) % 5], l: [] }));
+    s.clients.forEach(c => { const f = fill.reduce((a, b) => b.h < a.h - 40 ? b : a); f.l.push(c); f.h += ht(c); });
     for (let c = 0; c < cols; c++) {
-      const fx = x0 + c * CW, own = s.clients.filter((_, i) => i % cols === c); let y = TOP + jig[(c + si) % 5], lastY = 0; feeds.push(fx);
+      const fx = x0 + c * CW, own = fill[c].l; let y = TOP + jig[(c + si) % 5], lastY = 0; feeds.push(fx);
       own.forEach((cl, r) => {
         const dl = +(.3 + (Math.abs(x0 + c * CW - 2100) / 2600) + r * .16).toFixed(2), X = fx + 34, cw = 104, ch = 130;
         cl.pos = { x: X + 52, y: y + 65 };
@@ -62,25 +64,25 @@ let WW = 0, WH = 0, focusOn = -1, rootX = 0; const secPos = [], lines = S.map(()
           row.forEach((it, i) => { const st = [0, 22, 8][i]; L(`M${xs[i]} ${by}V${ky + st - 5}`, dl + .5); dots[si].push([xs[i], ky + st - 5]); h += tile(it, 66, 82, xs[i] - 33, ky + st, cl, q + i + 2, dl + .45); });
           ky += 82 + 22 + 48;
         }
-        y = Math.max(y + CH, ky + 26);
+        y = kids.length ? ky - 20 : y + 178;
       });
       L(`M${fx} ${busY}V${lastY}`, .25); WH = Math.max(WH, y);
     }
-    L(`M${Math.min(feeds[0], mid)} ${busY}H${Math.max(feeds[feeds.length - 1], mid)}`, .15); L(`M${mid} 288V${busY}`, .1);
+    L(`M${Math.min(feeds[0], mid)} ${busY}H${Math.max(feeds[feeds.length - 1], mid)}`, .15); L(`M${mid} 264V${busY}`, .1);
     x += cols * CW + 90; col += cols;
   });
   WW = x + 40; rootX = secPos[2].x;
-  const xs = secPos.map(p => p.x), trunk = `<path class="w" pathLength="1" d="M${rootX} 96V130"/><path class="w" pathLength="1" d="M${rootX} 130H${Math.min(...xs)}"/><path class="w" pathLength="1" d="M${rootX} 130H${Math.max(...xs)}"/>` + xs.map(v => `<path class="w" pathLength="1" d="M${v} 130V174"/>`).join('');
-  h = `<svg width="${WW}" height="${WH}" aria-hidden="true">${trunk}${S.map((_, i) => `<g data-s="${i}">${lines[i].map(([d, dl]) => `<path class="w" pathLength="1" d="${d}" style="--dl:${(+dl).toFixed(2)}s"/>`).join('')}${dots[i].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.4"/>`).join('')}</g>`).join('')}<g id="arcs"></g></svg><span class="rootn" style="left:${rootX}px;top:62px">SHAFEY</span>`
-    + S.map((s, i) => `<button type="button" class="sec" data-s="${i}" data-sec="${i}" style="left:${secPos[i].x}px;top:230px"><span>${esc(s.name)}<small>${s.n} pieces</small></span><svg class="oval" viewBox="0 0 200 112" aria-hidden="true"><ellipse cx="100" cy="56" rx="98" ry="54"/></svg></button>`).join('') + h;
+  const xs = secPos.map(p => p.x), trunk = `<path class="w" pathLength="1" d="M${rootX} 92V116"/><path class="w" pathLength="1" d="M${rootX} 116H${Math.min(...xs)}"/><path class="w" pathLength="1" d="M${rootX} 116H${Math.max(...xs)}"/>` + xs.map(v => `<path class="w" pathLength="1" d="M${v} 116V152"/>`).join('');
+  h = `<svg width="${WW}" height="${WH}" aria-hidden="true">${trunk}${S.map((_, i) => `<g data-s="${i}">${lines[i].map(([d, dl]) => `<path class="w" pathLength="1" d="${d}" style="--dl:${(+dl).toFixed(2)}s"/>`).join('')}${dots[i].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.4"/>`).join('')}</g>`).join('')}<g id="arcs"></g></svg><span class="rootn" style="left:${rootX}px;top:58px">SHAFEY</span>`
+    + S.map((s, i) => `<button type="button" class="sec" data-s="${i}" data-sec="${i}" style="left:${secPos[i].x}px;top:208px"><span>${esc(s.name)}<small>${s.n} pieces</small></span><svg class="oval" viewBox="0 0 200 112" aria-hidden="true"><ellipse cx="100" cy="56" rx="98" ry="54"/></svg></button>`).join('') + h;
   world.style.width = WW + 'px'; world.style.height = WH + 'px'; world.innerHTML = h;
 })();
 function light() { world.querySelectorAll('[data-s]').forEach(e => e.classList.toggle('off', picked >= 0 && +e.dataset.s !== picked)); }
 
 const cam = { x: rootX, y: 480, z: 1, tx: rootX, ty: 480, tz: 1, rx: 0, ry: 0, trx: 0, try_: 0 };
-const minZ = () => Math.max(.16, Math.min(innerWidth / WW, innerHeight / WH));
-function clamp() { cam.tz = Math.min(1.8, Math.max(minZ(), cam.tz)); cam.tx = Math.min(WW, Math.max(0, cam.tx)); cam.ty = Math.min(WH, Math.max(0, cam.ty)); }
-function fly(i) { const p = i < 0 ? null : secPos[i]; cam.tz = small() ? .72 : Math.min(1.05, Math.max(.8, innerWidth / 1500)); cam.tx = p ? p.x : rootX; cam.ty = innerHeight / 2 / cam.tz + (p ? 110 : -70); if (!p) return; clamp(); }
+const minZ = () => Math.max(.1, Math.min((innerWidth - 60) / WW, (innerHeight - 110) / WH));
+function clamp() { cam.tz = Math.min(1.8, Math.max(minZ(), cam.tz)); const hx = innerWidth / 2 / cam.tz, hy = innerHeight / 2 / cam.tz, e = 90, t = 76 / cam.tz, keep = (v, a, b) => a > b ? (a + b) / 2 : Math.min(b, Math.max(a, v)); cam.tx = keep(cam.tx, hx - e, WW - hx + e); cam.ty = keep(cam.ty, hy - t, WH - hy + e); }
+function fly(i) { const p = i < 0 ? null : secPos[i]; cam.tz = small() ? .66 : p ? Math.min(1, Math.max(.62, innerWidth * .88 / p.w)) : Math.min(1.05, Math.max(.6, innerWidth / 1760)); cam.tx = p ? p.x : rootX; cam.ty = innerHeight / 2 / cam.tz + (p ? 135 - 76 / cam.tz : -70); clamp(); }
 (function tick() {
   requestAnimationFrame(tick); if (view !== 'tree') return;
   const e = calm ? 1 : .11; ['x', 'y', 'z'].forEach(k => cam[k] += (cam['t' + k] - cam[k]) * e); cam.rx += (cam.trx - cam.rx) * .05; cam.ry += (cam.try_ - cam.ry) * .05;
@@ -115,6 +117,7 @@ world.addEventListener('pointerover', e => { const n = e.target.closest('.node')
 
 /* ---------- a client, piece by piece ---------- */
 let cur = null, at = 0, busy = 0, zoomed = false;
+const top = () => Math.max(innerHeight * .125, 72), tall = () => Math.min(innerHeight * .69, innerHeight - top() - 70);
 const src = it => ASSETS + it[0], cv = $('v-client'), plate = $('plate');
 function frameFor(it, title) {
   const W = innerWidth, H = innerHeight, r = it[1] / it[2];
@@ -123,7 +126,7 @@ function frameFor(it, title) {
   let x, y, w, h;
   if (zoomed) { x = W * .02; y = H * .02; w = W * .96; h = H * .96; }
   else if (small()) { x = 18; y = 84; w = W - 36; h = H - 84 - 300; }
-  else { x = W * .41; y = H * .125; w = W * .59 - Math.max(W * .024, 18) - 20; h = H * .69; }
+  else { x = W * .41; y = top(); w = W * .59 - Math.max(W * .024, 18) - 20; h = tall(); }
   const k = Math.min(w / it[1], h / it[2]), fw = it[1] * k, fh = it[2] * k;
   return [x + (w - fw) / 2, y + (h - fh) / 2, fw, fh];
 }
@@ -132,7 +135,7 @@ function place(now, fresh) { const it = cur.items[Math.max(0, at - 1)], r = fram
 const all = $('all'), thumb = it => ASSETS + it[0].replace('/full/', '/thumb/');
 function lay() {
   const W = innerWidth, H = innerHeight, m = small(), g = m ? 7 : 14;
-  const b = m ? [18, 84, W - 36, H - 84 - 322] : [W * .41, H * .125, W * .59 - Math.max(W * .024, 18) - 20, H * .7], ar = cur.items.map(i => i[1] / i[2]);
+  const b = m ? [18, 84, W - 36, H - 84 - 322] : [W * .41, top(), W * .59 - Math.max(W * .024, 18) - 20, tall()], ar = cur.items.map(i => i[1] / i[2]);
   const fits = h => { let x = 0, rows = 1; for (const a of ar) { const w = Math.floor(a * h); if (w > b[2]) return false; if (x && x + g + w > b[2]) { rows++; x = w; } else x += (x ? g : 0) + w; } return rows * h + (rows - 1) * g <= b[3]; };
   let lo = 20, hi = b[3]; while (hi - lo > .5) { const h = (lo + hi) / 2; fits(h) ? lo = h : hi = h; }
   Object.assign(all.style, { left: b[0] + 'px', top: b[1] + 'px', width: b[2] + 1 + 'px', height: b[3] + 'px', gap: g + 'px' });
@@ -141,10 +144,10 @@ function lay() {
 const links = () => (cur.also.length ? 'Also in ' + cur.also.map(d => `<a class="ov" href="#${d.hash}">${esc(d.s.name)}</a>`).join(' &nbsp;and&nbsp; ') + '. ' : '') + '<br>Back to <a class="ov" href="#tree">the tree</a>';
 const nextClient = () => { const l = cur.s.clients; return l[(l.indexOf(cur) + 1) % l.length]; };
 function slide(i) {
-  at = i; zoomed = false; B.classList.remove('zoomed'); busy = performance.now() + 950;
+  at = i; mark(0); zoomed = false; B.classList.remove('zoomed'); busy = performance.now() + 950;
   const n = cur.items.length, it = cur.items[Math.max(0, i - 1)];
   cv.classList.toggle('isTitle', !i); all.inert = !!i; cv.classList.toggle('solo', n === 1);
-  GL.show(src(it), frameFor(it, !i), !i); place(true, true);
+  cv.classList.add('wait'); GL.show(src(it), frameFor(it, !i), !i, () => cv.classList.remove('wait')); place(true, true);
   $('plate-img').src = i ? src(it) : ''; if (!i) $('plate-img').removeAttribute('src'); $('plate-img').alt = it[3];
   reveal($('kick'), i ? `${cur.s.name}, ${i} of ${n}` : cur.s.name); reveal($('cname'), cur.name, .05);
   const cap = $('cap');
@@ -226,6 +229,11 @@ $('snd').onclick = e => {
 };
 
 const bare = !location.hash || location.hash === '#start';
-if (bare && !calm) { B.classList.add('booting'); setTimeout(() => { if (B.classList.contains('booting')) { B.classList.remove('booting'); pick(-1); ovals($('v-intro')); } }, 3500); } else pick(-1);
+let seen = false; try { seen = sessionStorage.getItem('dark-intro'); sessionStorage.setItem('dark-intro', 1); } catch (e) {}
+if (bare && !calm && !seen) {
+  B.classList.add('booting');
+  const end = () => { if (B.classList.contains('booting')) { B.classList.remove('booting'); pick(-1); ovals($('v-intro')); } };
+  setTimeout(end, 3500); ['pointerdown', 'keydown', 'wheel'].forEach(t => addEventListener(t, end, { once: true, passive: true }));
+} else pick(-1);
 route();
 })();
