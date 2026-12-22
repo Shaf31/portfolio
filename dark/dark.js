@@ -35,41 +35,44 @@ petals.forEach((p, i) => { p.onclick = () => pick(picked === i ? -1 : i); p.onke
 $('go').onclick = () => { focusOn = picked; location.hash = 'tree'; };
 
 /* ---------- the tree ---------- */
-const world = $('world'), CW = 306, order = [[3, 2], [0, 3], [2, 1], [1, 5], [4, 2], [5, 1]], parts = S.map(() => []);
+const world = $('world'), CWS = [390, 306, 306, 390, 350, 330], order = [[3, 2], [0, 3], [2, 1], [1, 5], [4, 2], [5, 1]], parts = S.map(() => []);
 let WW = 0, WH = 0, focusOn = -1, rootX = 0; const secPos = [], lines = S.map(() => []), dots = S.map(() => []);
 (function build() {
-  let h = '', col = 0, x = 120; const TOP = 356, tile = (it, w, ht, X, Y, c, i, dl) => {
-    const k = it[5], cx = k % WORK.cols, cy = k / WORK.cols | 0;
-    return `<button type="button" class="node" tabindex="${i === 1 || c.items.length === 1 ? 0 : -1}" data-c="${clients.indexOf(c)}" data-i="${i}" data-s="${c.si}" aria-label="${esc(c.name + ', ' + it[3])}" style="left:${X}px;top:${Y}px;width:${w}px;height:${ht}px;background-size:${WORK.cols * w}px ${WORK.rows * ht}px;background-position:${-cx * w}px ${-cy * ht}px;--dl:${dl}s"></button>`; };
-  const jig = [0, 58, 22, 80, 10];
+  let h = '', x = 120; const TOP = 356, [AW, AH] = WORK.atlas, jig = [0, 58, 22, 80, 10];
+  const tile = (it, w, ht, X, Y, c, i, dl) => { const [ax, ay, aw, ah] = it[5], kx = w / aw, ky = ht / ah;
+    return `<button type="button" class="node" tabindex="${i === 1 ? 0 : -1}" data-c="${clients.indexOf(c)}" data-i="${i}" data-s="${c.si}" aria-label="${esc(c.name + ', ' + it[3])}" style="left:${X.toFixed(1)}px;top:${Y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${ht.toFixed(1)}px;background-size:${(AW * kx).toFixed(2)}px ${(AH * ky).toFixed(2)}px;background-position:${(-ax * kx).toFixed(2)}px ${(-ay * ky).toFixed(2)}px;--dl:${dl}s"></button>`; };
+  /* sizes for one client: every image keeps its own shape */
+  const plan = (c, cw) => {
+    const box = (it, w, h) => { const k = Math.min(w / it[1], h / it[2]); return [it[1] * k, it[2] * k]; };
+    const [w, ht] = box(c.items[0], cw * .52, 132), kids = c.items.slice(1).filter(i => i[5]), rows = [];
+    for (let q = 0; q < kids.length; q += 3) { const r = kids.slice(q, q + 3), sum = r.reduce((a, i) => a + i[1] / i[2], 0), k = Math.min(86, (cw - 46 - (r.length - 1) * 16) / sum, (cw * .42) / Math.max(...r.map(i => i[1] / i[2]))); rows.push(r.map(i => [i, i[1] / i[2] * k, k])); }
+    return { w, h: ht, rows, all: 28 + ht + rows.reduce((a, r) => a + 48 + r[0][2] + (r.length > 1 ? 20 : 0), 0) + 44 };
+  };
   order.forEach(([si, cols]) => {
-    const s = S[si], x0 = x, mid = x0 + (cols * CW - 40) / 2; secPos[si] = { x: mid, y: 208, w: cols * CW - 40 };
-    const L = (d, dl) => lines[si].push([d, dl]), busY = 298, feeds = [], ht = c => c.items.length > 1 ? (Math.ceil(Math.min(c.items.length - 1, si === 2 ? 10 : 3) / 3) * 152 + 156) : 178,
-      fill = Array.from({ length: cols }, (_, c) => ({ h: jig[(c + si) % 5], l: [] }));
-    s.clients.forEach(c => { const f = fill.reduce((a, b) => b.h < a.h - 40 ? b : a); f.l.push(c); f.h += ht(c); });
+    const s = S[si], CW = CWS[si], x0 = x, mid = x0 + (cols * CW - 40) / 2; secPos[si] = { x: mid, y: 208, w: cols * CW - 40 };
+    const L = (d, dl) => lines[si].push([d, dl]), busY = 298, feeds = [], fill = Array.from({ length: cols }, (_, c) => ({ h: jig[(c + si) % 5], l: [] }));
+    s.clients.forEach(c => { c.plan = plan(c, CW); const f = fill.reduce((a, b) => b.h < a.h - 40 ? b : a); f.l.push(c); f.h += c.plan.all; });
     for (let c = 0; c < cols; c++) {
-      const fx = x0 + c * CW, own = fill[c].l; let y = TOP + jig[(c + si) % 5], lastY = 0; feeds.push(fx);
-      own.forEach((cl, r) => {
-        const dl = +(.3 + (Math.abs(x0 + c * CW - 2100) / 2600) + r * .16).toFixed(2), X = fx + 34, cw = 104, ch = 130;
-        cl.pos = { x: X + 52, y: y + 65 };
-        h += tile(cl.items[0], cw, ch, X, y, cl, 1, dl);
-        h += `<span class="nm" data-s="${si}" style="left:${X + cw + 14}px;top:${y + 4}px;--dl:${dl}s">${esc(cl.name)}<br>${cl.items.length}</span>`;
-        L(`M${fx} ${y + 65}H${X - 5}`, dl); dots[si].push([X - 5, y + 65]); lastY = y + 65;
-        const kids = cl.items.slice(1, si === 2 ? 11 : 4); let ky = y + ch + 48;
-        for (let q = 0; q < kids.length; q += 3) {
-          const row = kids.slice(q, q + 3), by = ky - 24;
-          L(q ? `M${X + 52} ${by - 24}V${by}` : `M${X + 52} ${y + ch + 5}V${by}`, dl + .2);
-          const xs = row.map((_, i) => X - 14 + i * 84 + 33); if (row.length === 1) xs[0] = X + 52;
-          L(`M${Math.min(xs[0], X + 52)} ${by}H${Math.max(xs[xs.length - 1], X + 52)}`, dl + .35);
-          row.forEach((it, i) => { const st = [0, 22, 8][i]; L(`M${xs[i]} ${by}V${ky + st - 5}`, dl + .5); dots[si].push([xs[i], ky + st - 5]); h += tile(it, 66, 82, xs[i] - 33, ky + st, cl, q + i + 2, dl + .45); });
-          ky += 82 + 22 + 48;
-        }
-        y = kids.length ? ky - 20 : y + 178;
+      const fx = x0 + c * CW; let y = TOP + jig[(c + si) % 5], lastY = 0; feeds.push(fx);
+      fill[c].l.forEach((cl, r) => {
+        const p = cl.plan, dl = +(.3 + (Math.abs(fx - 2100) / 2600) + r * .16).toFixed(2), X = fx + 34, Y = y + 28, cx = X + p.w / 2, my = Y + p.h / 2;
+        cl.pos = { x: cx, y: my };
+        h += `<span class="nm" data-s="${si}" style="left:${X}px;top:${y}px;--dl:${dl}s">${esc(cl.name)} <i>${cl.items.length}</i></span>` + tile(cl.items[0], p.w, p.h, X, Y, cl, 1, dl);
+        L(`M${fx} ${my}H${X - 5}`, dl); dots[si].push([X - 5, my]); lastY = my;
+        let base = Y + p.h, n = 2;
+        p.rows.forEach((row, q) => {
+          const by = base + 24, ky = base + 48, tot = row.reduce((a, k) => a + k[1], 0) + (row.length - 1) * 16; let kx = Math.min(fx + CW - 10 - tot, Math.max(fx + 14, cx - tot / 2)); const xs = [];
+          L(`M${cx} ${base + 5}V${by}`, dl + .2 + q * .1);
+          row.forEach(([it, w, kh], i) => { const st = row.length > 1 ? [0, 20, 8][i] : 0, mx = row.length > 1 ? kx + w / 2 : cx, left = row.length > 1 ? kx : cx - w / 2; xs.push(mx); L(`M${mx} ${by}V${ky + st - 5}`, dl + .5); dots[si].push([mx, ky + st - 5]); h += tile(it, w, kh, left, ky + st, cl, n++, dl + .45); kx += w + 16; });
+          L(`M${Math.min(cx, ...xs)} ${by}H${Math.max(cx, ...xs)}`, dl + .35);
+          base = ky + row[0][2] + (row.length > 1 ? 20 : 0);
+        });
+        y += p.all;
       });
       L(`M${fx} ${busY}V${lastY}`, .25); WH = Math.max(WH, y); secPos[si].b = Math.max(secPos[si].b || 0, y);
     }
     L(`M${Math.min(feeds[0], mid)} ${busY}H${Math.max(feeds[feeds.length - 1], mid)}`, .15); L(`M${mid} 264V${busY}`, .1);
-    x += cols * CW + 90; col += cols;
+    x += cols * CW + 90;
   });
   WW = x + 40; rootX = secPos[2].x;
   const xs = secPos.map(p => p.x), trunk = `<path class="w" pathLength="1" d="M${rootX} 92V116"/><path class="w" pathLength="1" d="M${rootX} 116H${Math.min(...xs)}"/><path class="w" pathLength="1" d="M${rootX} 116H${Math.max(...xs)}"/>` + xs.map(v => `<path class="w" pathLength="1" d="M${v} 116V152"/>`).join('');
@@ -144,6 +147,7 @@ function lay() {
 const links = () => (cur.also.length ? 'Also in ' + cur.also.map(d => `<a class="ov" href="#${d.hash}">${esc(d.s.name)}</a>`).join(' &nbsp;and&nbsp; ') + '. ' : '') + '<br>Back to <a class="ov" href="#tree">the tree</a>';
 const nextClient = () => { const l = cur.s.clients; return l[(l.indexOf(cur) + 1) % l.length]; };
 function slide(i) {
+  if (view !== 'client') return;
   at = i; mark(0); zoomed = false; B.classList.remove('zoomed'); busy = performance.now() + 950;
   const n = cur.items.length, it = cur.items[Math.max(0, i - 1)];
   cv.classList.toggle('isTitle', !i); all.inert = !!i; cv.classList.toggle('solo', n === 1);
@@ -165,7 +169,7 @@ function open(c) { cur = c; $('line').innerHTML = ['All', ...c.items].map((_, i)
   lay(); slide(c.items.length > 1 ? 0 : 1); }
 const mark = k => [...$('line').children].forEach((b, i) => b.classList.toggle('hot', !!k && i === k));
 function step(d) {
-  if (performance.now() < busy) return; const n = cur.items.length;
+  if (view !== 'client' || location.hash.slice(1) !== cur.hash) return; if (performance.now() < busy) return; const n = cur.items.length;
   if (at + d > n) location.hash = nextClient() === cur ? 'tree' : nextClient().hash; else if (at + d < (n > 1 ? 0 : 1)) location.hash = 'tree'; else slide(at + d);
 }
 $('next').onclick = () => { busy = 0; step(1); };

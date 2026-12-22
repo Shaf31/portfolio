@@ -28,6 +28,7 @@ body.booting .mark,body.zoomed .top,body.zoomed .snd{opacity:0;pointer-events:no
 body[data-view=intro] .snd{display:none}
 
 .view{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .9s var(--io),visibility 0s .9s}
+.view:not(.on),.view:not(.on) *{pointer-events:none!important}
 .view.on{opacity:1;visibility:visible;transition:opacity 1.1s .25s var(--io),visibility 0s}
 
 /* letters arriving out of focus */
@@ -84,8 +85,8 @@ body[data-view=intro] .snd{display:none}
 .live .node{opacity:1}
 .node:hover,.node:focus-visible{filter:brightness(1.12);transform:scale(1.12);z-index:3}
 .node.off{filter:brightness(.16) grayscale(1)}.node.off:hover,.node.off:focus-visible{filter:brightness(.9)}
-.nm{position:absolute;width:158px;font-size:14px;line-height:1.45;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);pointer-events:none;transition:opacity .9s}
-.nm.off{opacity:.18}
+.nm{position:absolute;white-space:nowrap;font-size:14px;line-height:1.45;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);pointer-events:none;transition:opacity .9s}
+.nm i{font-style:normal;opacity:.6;margin-left:6px}.nm.off{opacity:.18}
 .sec{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;text-align:center;width:200px;height:112px;font-size:16px;letter-spacing:.2em;text-transform:uppercase;line-height:1.5;transition:opacity .9s}
 .sec small{display:block;font-size:13px;color:var(--soft)}.sec.off{opacity:.3}
 .sec svg.oval{stroke:#fff;stroke-width:1.3;stroke-dasharray:.1 4.4;stroke-linecap:round}.sec svg.oval path{stroke-dasharray:inherit}
