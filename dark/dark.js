@@ -1,5 +1,5 @@
 (() => {
-const $ = id => document.getElementById(id), B = document.body, ASSETS = '../';
+const $ = id => document.getElementById(id), B = document.body, ASSETS = '';
 const S = WORK.sectors, clients = [];
 S.forEach((s, si) => { s.n = s.clients.reduce((a, c) => a + c.items.length, 0); s.clients.forEach(c => { c.s = s; c.si = si; c.hash = s.key + '-' + c.id; clients.push(c); }); });
 clients.forEach(c => c.also = clients.filter(d => d !== c && d.name === c.name));
@@ -183,7 +183,7 @@ addEventListener('pointercancel', () => down = false);
 /* ---------- pages, menu, routing ---------- */
 const L = [['burger-king', 52, .908], ['riyadh-airports', 41, 2.941], ['wendys', 40, 2.366], ['darah', 65, .594], ['al-yamamah', 35, 5.044], ['pizza-hut', 47, 1.189], ['medgulf', 33, 4.082], ['itel', 40, 1.583], ['kkia', 37, 4.028], ['raha', 48, 1.383], ['seyaha', 41, 2.242], ['derayah', 57, 1.1], ['oxi', 46, 1.623]];
 const LN = ['Burger King', 'Riyadh Airports', 'Wendy’s', 'Darah', 'Al Yamamah University', 'Pizza Hut', 'MedGulf', 'itel', 'King Khalid International Airport', 'Raha', 'Seyaha', 'Derayah', 'Oxi'];
-$('logos').innerHTML = L.map(([f, h, r], i) => `<span role="img" aria-label="${LN[i]}" style="--logo:url(${ASSETS}assets/clients/${f}.svg);--h:${h}px;--r:${r}"></span>`).join('');
+$('logos').innerHTML = L.map(([f, h, r], i) => `<span role="img" aria-label="${LN[i]}" style="--logo:url(${new URL(`assets/clients/${f}.svg`, document.baseURI)});--h:${h}px;--r:${r}"></span>`).join('');
 $('acc').innerHTML = S.map(s => `<details><summary>${esc(s.name)}</summary><ul>${s.clients.map(c => `<li><a href="#${c.hash}"><span>${esc(c.name)}</span><span>${c.items.length}</span></a></li>`).join('')}</ul></details>`).join('');
 $('q').oninput = e => { const q = e.target.value.trim().toLowerCase().replace(/’/g, "'"); $('acc').querySelectorAll('details').forEach(d => { let any = false; d.querySelectorAll('li').forEach(l => { const ok = !q || l.textContent.toLowerCase().replace(/’/g, "'").includes(q); l.hidden = !ok; any = any || ok; }); d.hidden = !any; d.open = !!q && any; }); };
 const menu = $('menu'), toggle = on => { menu.classList.toggle('on', on); $('menu-btn').setAttribute('aria-expanded', on); (on ? $('menu-x') : $('menu-btn')).focus({ preventScroll: true }); };
@@ -193,15 +193,16 @@ addEventListener('pointerdown', e => { if (menu.classList.contains('on') && !men
 
 const PAGES = ['about', 'experience', 'skills', 'contact']; let first = true;
 function route() {
-  const h = location.hash.slice(1), c = clients.find(c => c.hash === h);
-  const v = c ? 'client' : PAGES.includes(h) ? h : h === 'tree' ? 'tree' : 'intro', was = view;
+  const h = location.hash.slice(1), c = clients.find(c => c.hash === h), sec = S.findIndex(s => s.key === h || (!c && h.startsWith(s.key + '-')));
+  if (sec > -1 && !c) { pick(sec, true); focusOn = sec; }
+  const v = c ? 'client' : PAGES.includes(h) ? h : h === 'tree' || sec > -1 ? 'tree' : 'intro', was = view;
   if (!first) B.classList.remove('booting');
   zoomed = false; B.classList.remove('zoomed');
   $('v-intro').classList.toggle('leaving', v !== 'intro');
   view = v; B.dataset.view = v; document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
   if (c) { picked = -1; petals.forEach(p => p.setAttribute('aria-pressed', false)); light(); open(c); cam.tx = cam.x = c.pos.x + 60; cam.ty = cam.y = c.pos.y + 60; clamp(); }
   else GL.clear();
-  if (v === 'tree') { if (was === 'intro') { fly(focusOn); cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz * (calm ? 1 : .6); } told = told || setTimeout(hush, 5200); light(); requestAnimationFrame(() => requestAnimationFrame(() => world.classList.add('live'))); }
+  if (v === 'tree') { if (was === 'intro' || sec > -1) { fly(focusOn); cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz * (calm ? 1 : .6); } told = told || setTimeout(hush, 5200); light(); requestAnimationFrame(() => requestAnimationFrame(() => world.classList.add('live'))); }
   if (v === 'intro' && !first) { world.classList.remove('live'); pick(picked); }
   setTimeout(() => ovals($('v-' + v)), 120);
   document.title = (c ? c.name + ', ' : '') + 'Elshafey Ahmed'; first = false;

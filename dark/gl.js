@@ -16,9 +16,9 @@ vec3 wisps(vec2 p){
  float a=n(q*1.7+T*.02),w=n(c*2.3-4.+T*.03);
  float r=pow(max(0.,1.-abs(a)*1.6),mix(16.,110.,smoothstep(-.35,.3,w)));
  float m=smoothstep(.06,.5,n(c*3.1+20.+vec2(T*.05,-T*.04)));
- vec3 col=vec3(.50,.55,.70)*r*m*.62;
+ vec3 col=vec3(.57,.51,.70)*r*m*.62;
  vec2 e=(p-M)/R.y;float b=exp(-dot(e,e)*16.)*(.65+.8*n(c*3.+T*.12));
- return col+vec3(.012,.075,.235)*max(b,0.)+.012;}
+ return col+vec3(.120,.016,.250)*max(b,0.)+.012;}
 vec3 plate(sampler2D s,vec4 r,vec2 f,vec2 z,vec2 p){
  if(f.x<.5)return wisps(p);
  vec2 u=(p-r.xy)/r.zw,m=1.-abs(mod(u,2.)-1.);float lod=max(0.,log2(z.x/r.z)-.35);
