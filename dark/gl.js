@@ -23,7 +23,7 @@ vec3 plate(sampler2D s,vec4 r,vec2 f,vec2 z,vec2 p){
  if(f.x<.5)return wisps(p);
  vec2 u=(p-r.xy)/r.zw,m=1.-abs(mod(u,2.)-1.);float lod=max(0.,log2(z.x/r.z)-.35);
  vec2 d=max(max(r.xy-p,p-r.xy-r.zw),0.);
- if(f.y>.5){float side=R.x>R.y?smoothstep(.52,.30,p.x/R.x):smoothstep(.34,.14,abs(p.y/R.y-.55));vec3 c=textureLod(s,m,lod+side*3.).rgb;return c*mix(.66,.17,side);}
+ if(f.y>.5){vec3 c=textureLod(s,m+(vec2(h(p),h(p+7.))-.5)*.03,lod+3.).rgb;return c*.2;}
  if(d.x+d.y<=0.)return textureLod(s,m,lod).rgb;
  vec2 j=(vec2(h(p),h(p+7.))-.5)*.035;
  vec3 c=textureLod(s,clamp(m+j,.0,1.),lod+3.2).rgb;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.75);

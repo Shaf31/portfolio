@@ -105,7 +105,7 @@ tree.addEventListener('wheel', e => { e.preventDefault(); hush(); if (e.ctrlKey 
 $('zin').onclick = () => { cam.tz *= 1.35; clamp(); }; $('zout').onclick = () => { cam.tz /= 1.35; clamp(); };
 world.addEventListener('click', e => {
   if (moved > 6) return; const n = e.target.closest('.node'), s = e.target.closest('.sec');
-  if (n) { const c = clients[n.dataset.c]; jump = +n.dataset.i > 1 ? +n.dataset.i : 0; location.hash = c.hash; }
+  if (n) { const c = clients[n.dataset.c]; location.hash = c.hash; }
   else if (s) { const i = +s.dataset.sec; pick(picked === i ? -1 : i, true); fly(i); }
 });
 world.addEventListener('focusin', e => { const n = e.target; if (!n.matches(':focus-visible') || !n.style.left) return; cam.tx = parseFloat(n.style.left) + 50; cam.ty = parseFloat(n.style.top) + 60; clamp(); hush(); });
@@ -114,7 +114,7 @@ const arcs = $('arcs');
 world.addEventListener('pointerover', e => { const n = e.target.closest('.node'); if (!n) { arcs.innerHTML = ''; return; } const c = clients[n.dataset.c]; arcs.innerHTML = c.also.map(d => { const a = c.pos, b = d.pos, mx = (a.x + b.x) / 2, my = Math.min(a.y, b.y) - Math.abs(a.x - b.x) * .16; return `<path class="link" d="M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}"/><circle cx="${b.x}" cy="${b.y}" r="6"/>`; }).join(''); });
 
 /* ---------- a client, piece by piece ---------- */
-let cur = null, at = 0, jump = 0, busy = 0, zoomed = false;
+let cur = null, at = 0, busy = 0, zoomed = false;
 const src = it => ASSETS + it[0], cv = $('v-client'), plate = $('plate');
 function frameFor(it, title) {
   const W = innerWidth, H = innerHeight, r = it[1] / it[2];
@@ -128,26 +128,42 @@ function frameFor(it, title) {
   return [x + (w - fw) / 2, y + (h - fh) / 2, fw, fh];
 }
 function place(now, fresh) { const it = cur.items[Math.max(0, at - 1)], r = frameFor(it, !at); if (!fresh) GL.rect(r, now); Object.assign(plate.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' }); plate.hidden = !at; return r; }
+/* every piece at once, as large as the space allows, none cropped */
+const all = $('all'), thumb = it => ASSETS + it[0].replace('/full/', '/thumb/');
+function lay() {
+  const W = innerWidth, H = innerHeight, m = small(), g = m ? 7 : 14;
+  const b = m ? [18, 84, W - 36, H - 84 - 322] : [W * .41, H * .125, W * .59 - Math.max(W * .024, 18) - 20, H * .7], ar = cur.items.map(i => i[1] / i[2]);
+  const fits = h => { let x = 0, rows = 1; for (const a of ar) { const w = Math.floor(a * h); if (w > b[2]) return false; if (x && x + g + w > b[2]) { rows++; x = w; } else x += (x ? g : 0) + w; } return rows * h + (rows - 1) * g <= b[3]; };
+  let lo = 20, hi = b[3]; while (hi - lo > .5) { const h = (lo + hi) / 2; fits(h) ? lo = h : hi = h; }
+  Object.assign(all.style, { left: b[0] + 'px', top: b[1] + 'px', width: b[2] + 1 + 'px', height: b[3] + 'px', gap: g + 'px' });
+  [...all.children].forEach((e, i) => { e.style.width = Math.floor(ar[i] * lo) + 'px'; e.style.height = lo + 'px'; });
+}
+const links = () => (cur.also.length ? 'Also in ' + cur.also.map(d => `<a class="ov" href="#${d.hash}">${esc(d.s.name)}</a>`).join(' &nbsp;and&nbsp; ') + '. ' : '') + '<br>Back to <a class="ov" href="#tree">the tree</a>';
 const nextClient = () => { const l = cur.s.clients; return l[(l.indexOf(cur) + 1) % l.length]; };
 function slide(i) {
   at = i; zoomed = false; B.classList.remove('zoomed'); busy = performance.now() + 950;
   const n = cur.items.length, it = cur.items[Math.max(0, i - 1)];
-  cv.classList.toggle('isTitle', !i);
+  cv.classList.toggle('isTitle', !i); all.inert = !!i; cv.classList.toggle('solo', n === 1);
   GL.show(src(it), frameFor(it, !i), !i); place(true, true);
   $('plate-img').src = i ? src(it) : ''; if (!i) $('plate-img').removeAttribute('src'); $('plate-img').alt = it[3];
   reveal($('kick'), i ? `${cur.s.name}, ${i} of ${n}` : cur.s.name); reveal($('cname'), cur.name, .05);
   const cap = $('cap');
-  if (i) { cap.innerHTML = it[4] ? `<span class="ltr" style="--d:.45s;white-space:normal">${esc(it[4].replace(/(\w)-(\w)/g, '$1 $2'))}.</span>` : ''; }
-  else { cap.innerHTML = `<span>${n} ${n > 1 ? 'pieces' : 'piece'}. ${cur.also.length ? 'Also in ' + cur.also.map(d => `<a class="ov" href="#${d.hash}">${esc(d.s.name)}</a>`).join(' &nbsp;and&nbsp; ') + '. ' : ''}<br>Back to <a class="ov" href="#tree">the tree</a></span>`; setTimeout(() => ovals(cap), 60); }
+  if (i) { cap.innerHTML = (it[4] ? `<span class="ltr" style="--d:.45s;white-space:normal">${esc(it[4].replace(/(\w)-(\w)/g, '$1 $2'))}.</span><br>` : '') + (n > 1 ? `<button type="button" class="ov" id="back">All ${n} pieces</button>` : links()); if (n > 1) $('back').onclick = () => slide(0); }
+  else { cap.innerHTML = `<span>${n} pieces, open any one. ${links()}</span>`; }
+  setTimeout(() => ovals(cap), 60);
   $('next-l').textContent = i < n ? (i ? 'Next piece' : 'Begin') : nextClient() === cur ? 'Back to the tree' : nextClient().name;
   $('line').style.setProperty('--p', `calc(14px + (100% - 14px) * ${i / n})`);
   $('line').querySelectorAll('button').forEach((b, k) => k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
   const nx = cur.items[i] || (nextClient().items[0]); nx && GL.prefetch(src(nx));
 }
-function open(c) { cur = c; $('line').innerHTML = ['Title', ...c.items].map((_, i) => `<button type="button" aria-label="${i ? 'Piece ' + i : 'Title'}"><span>${i || ''}</span></button>`).join(''); [...$('line').children].forEach((b, i) => b.onclick = () => slide(i)); slide(Math.min(jump, c.items.length)); jump = 0; }
+function open(c) { cur = c; $('line').innerHTML = ['All', ...c.items].map((_, i) => `<button type="button" aria-label="${i ? 'Piece ' + i : 'All pieces'}"><span>${i || ''}</span></button>`).join(''); [...$('line').children].forEach((b, i) => b.onclick = () => slide(i)); 
+  all.innerHTML = c.items.map((it, i) => `<button type="button" style="--d:${(.35 + i * .045).toFixed(2)}s" aria-label="${esc(it[3])}"><img src="${thumb(it)}" alt="" draggable="false" /></button>`).join('');
+  [...all.children].forEach((b, i) => { b.onclick = () => { if (sw <= 12) slide(i + 1); }; b.onpointerenter = b.onfocus = () => { GL.prefetch(src(c.items[i])); mark(i + 1); }; b.onpointerleave = b.onblur = () => mark(0); });
+  lay(); slide(c.items.length > 1 ? 0 : 1); }
+const mark = k => [...$('line').children].forEach((b, i) => b.classList.toggle('hot', !!k && i === k));
 function step(d) {
   if (performance.now() < busy) return; const n = cur.items.length;
-  if (at + d > n) location.hash = nextClient() === cur ? 'tree' : nextClient().hash; else if (at + d < 0) location.hash = 'tree'; else slide(at + d);
+  if (at + d > n) location.hash = nextClient() === cur ? 'tree' : nextClient().hash; else if (at + d < (n > 1 ? 0 : 1)) location.hash = 'tree'; else slide(at + d);
 }
 $('next').onclick = () => { busy = 0; step(1); };
 plate.onclick = () => { if (sw > 12) return; zoomed = !zoomed; B.classList.toggle('zoomed', zoomed); plate.setAttribute('aria-label', zoomed ? 'Back to the story' : 'View larger'); place(); };
@@ -184,9 +200,9 @@ function route() {
   document.title = (c ? c.name + ', ' : '') + 'Elshafey Ahmed'; first = false;
 }
 addEventListener('hashchange', route);
-addEventListener('resize', () => { if (cur && view === 'client') place(true); ovals($('v-' + view)); });
+addEventListener('resize', () => { if (cur && view === 'client') { lay(); place(true); } ovals($('v-' + view)); });
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (menu.classList.contains('on')) toggle(false); else if (zoomed) plate.onclick(); else if (view !== 'intro' && view !== 'tree') location.hash = 'tree'; return; }
+  if (e.key === 'Escape') { if (menu.classList.contains('on')) toggle(false); else if (zoomed) plate.onclick(); else if (view === 'client' && at && cur.items.length > 1) slide(0); else if (view !== 'intro' && view !== 'tree') location.hash = 'tree'; return; }
   if (/INPUT|TEXTAREA/.test(e.target.tagName) || menu.classList.contains('on')) return;
   const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1], PageDown: [0, 1], PageUp: [0, -1] }[e.key]; if (!d) return;
   if (view === 'client') { e.preventDefault(); step(d[0] + d[1]); }
