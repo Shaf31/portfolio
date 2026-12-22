@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Elshafey Ahmed, dark</title>
+<meta name="description" content="Elshafey Ahmed, senior graphic designer. Every piece of work, connected." />
+<meta name="theme-color" content="#000000" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Open+Sans:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="dark.css" />
+</head>
+<body data-view="intro">
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="top">
+  <button type="button" class="ic" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M1 8h22M1 16h22"/></svg></button>
+  <a class="mark" href="#tree" aria-label="Shafey, back to the tree">SHAFEY</a>
+  <a class="ic" id="sel-btn" href="#start" aria-label="Choose a sector"><svg viewBox="-13 -13 26 26" id="mini"></svg></a>
+</header>
+
+<main>
+<section class="view intro" id="v-intro" aria-label="Choose a sector">
+  <h1 class="word" id="word" aria-label="Shafey"><i>S</i><i>H</i><i>A</i><i>F</i><i class="flip">E</i><i>Y</i></h1>
+  <div class="chooser">
+    <div class="rose" id="rose" role="group" aria-label="Sectors"></div>
+    <p class="caps hint" id="hint"></p>
+    <button type="button" class="go" id="go">Enter</button>
+  </div>
+  <a class="corner bl" href="#about">About</a><a class="corner br" href="#contact">Contact</a>
+</section>
+
+<section class="view tree" id="v-tree" aria-label="All work as a tree. Drag to move around.">
+  <div class="cam"><div class="world" id="world"></div></div>
+  <div class="tip" id="tip"><span class="pill"><b></b></span><p>Drag to explore the work<br />and open any piece you like</p></div>
+  <div class="zoom"><button type="button" class="ic" id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="ic" id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+</section>
+
+<section class="view client" id="v-client" aria-label="Client work">
+  <div class="all" id="all" role="group" aria-label="All pieces"></div>
+  <button type="button" class="plate" id="plate" aria-label="View larger"><img id="plate-img" alt="" /></button>
+  <div class="story" id="story" aria-live="polite"><p class="caps kick" id="kick"></p><h2 id="cname"></h2><p class="cap" id="cap"></p></div>
+  <button type="button" class="next" id="next"><span class="caps" id="next-l"></span><span class="pill"><b></b></span></button>
+  <div class="line" id="line"></div>
+</section>
+
+<section class="view page" id="v-about" aria-label="About"><div class="col">
+  <h2>About me</h2>
+  <p>I’m Elshafey Ahmed. On paper I was supposed to be an engineer: I studied mechatronics, taught myself design after hours from 2016 and made it my job in 2020. The engineer stayed. He’s in how I structure a layout and sweat the details nobody notices but everybody feels.</p>
+  <p>Today I design, direct, animate and retouch as a senior graphic designer. See <a class="ov" href="#experience">where I’ve worked</a>, <a class="ov" href="#skills">what I do</a> or go back to <a class="ov" href="#tree">the work</a>.</p>
+  <div class="logos" id="logos"></div>
+</div></section>
+
+<section class="view page" id="v-experience" aria-label="Experience"><div class="col wide">
+  <h2>Where I’ve worked</h2>
+  <div class="rail"><h3 class="caps">Agency experience</h3><ol><li><b>Mad Tomato</b><span>Senior Graphic Designer / Visuals</span></li><li><b>Müller’s</b><span>Senior Graphic Designer / Visuals</span></li><li><b>Artaholic</b><span>Graphic Designer</span></li><li><b>Brandizer</b><span>Graphic Designer</span></li><li><b>OCG</b><span>Junior Graphic Designer</span></li></ol></div>
+  <div class="rail"><h3 class="caps">Part time</h3><ol><li><b>HOOH</b><span>Graphic Designer</span></li></ol></div>
+  <div class="rail"><h3 class="caps">Collaborations and freelancing</h3><ol><li><b>16 Dash</b><span>Multimedia Designer</span></li><li><b>Nogix</b><span>Graphic Designer / Social Media</span></li></ol></div>
+</div></section>
+
+<section class="view page" id="v-skills" aria-label="Skills"><div class="col wide">
+  <h2>What I do</h2>
+  <ul class="skills"><li>Visual design</li><li>Art direction</li><li>Knowledge of motion</li><li>Knowledge of 3D</li><li>Retouching &amp; compositing</li><li>Social media creative</li><li>Campaign design</li><li>Branding</li><li>Print production</li><li>Presentation design</li></ul>
+</div></section>
+
+<section class="view page" id="v-contact" aria-label="Contact"><div class="col">
+  <h2>Get in touch</h2>
+  <p>Tell me what you need and I’ll reply. Write to <a class="ov" href="mailto:ellshaffey@outlook.com">ellshaffey@outlook.com</a> or message me on <a class="ov" href="https://wa.me/201227525506" target="_blank" rel="noopener">WhatsApp</a>.</p>
+  <form id="form">
+    <fieldset><legend class="caps">I’m reaching out about</legend>
+      <label><input type="radio" name="kind" value="Full-time role" required /><span>A full time role</span></label>
+      <label><input type="radio" name="kind" value="Freelance project" /><span>A freelance project</span></label>
+      <label><input type="radio" name="kind" value="Something else" /><span>Something else</span></label></fieldset>
+    <label class="f"><span class="caps">Name</span><input type="text" name="name" id="f-name" autocomplete="name" required /></label>
+    <label class="f"><span class="caps">Email</span><input type="email" name="email" id="f-email" autocomplete="email" required /></label>
+    <label class="f full"><span class="caps">Message</span><textarea name="message" id="f-msg" rows="3" required></textarea></label>
+    <button type="submit" class="go">Send by email</button>
+    <p id="sent" role="status" hidden>Your email app should be opening with the message ready. Nothing opened? Write to ellshaffey@outlook.com.</p>
+  </form>
+</div></section>
+</main>
+
+<nav class="menu" id="menu" aria-label="Menu">
+  <button type="button" class="ic" id="menu-x" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
+  <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg><input type="search" id="q" placeholder="Find a client" aria-label="Find a client" autocomplete="off" /></label>
+  <div id="acc"></div>
+  <ul class="plain"><li><a href="#about">About</a></li><li><a href="#experience">Experience</a></li><li><a href="#skills">Skills</a></li><li><a href="#contact">Contact</a></li></ul>
+  <p class="caps small">Other versions</p>
+  <p class="row"><a href="../home.html">Bold</a><a href="../calm/home.html">Calm</a></p>
+  <p class="caps small">Find me</p>
+  <p class="row"><a href="https://www.behance.net/Elshaf3i" target="_blank" rel="noopener">Behance</a><a href="https://www.instagram.com/shaf3i.a.s/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/in/elshafey/" target="_blank" rel="noopener">LinkedIn</a></p>
+</nav>
+
+<button type="button" class="ic snd" id="snd" aria-pressed="false" aria-label="Sound"><i></i><i></i><i></i><i></i><i></i></button>
+<script src="data.js"></script>
+<script src="gl.js"></script>
+<script src="dark.js"></script>
+</body>
+</html>
