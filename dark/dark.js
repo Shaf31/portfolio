@@ -175,7 +175,21 @@ function step(d) {
 $('next').onclick = () => { busy = 0; step(1); };
 plate.onclick = () => { if (sw > 12) return; zoomed = !zoomed; B.classList.toggle('zoomed', zoomed); plate.setAttribute('aria-label', zoomed ? 'Back to the story' : 'View larger'); place(); };
 let acc = 0, wt = 0, sw = 0, sy = 0, sx = 0, down = false;
-cv.addEventListener('wheel', e => { e.preventDefault(); const now = performance.now(); if (now - wt > 180) acc = 0; wt = now; acc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (Math.abs(acc) > 40) { step(Math.sign(acc)); acc = 0; } }, { passive: false });
+/* one scroll gesture moves one slide: the momentum a trackpad keeps sending afterwards is ignored until it stops, turns back or clearly speeds up again */
+let held = false, speed = 0, peak = 0, low = 0, lastD = 0, heldAt = 0;
+cv.addEventListener('wheel', e => {
+  e.preventDefault(); if (e.ctrlKey) return;
+  const t = e.timeStamp, gap = t - wt, d = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode ? 40 : 1); if (!d) return; wt = t;
+  if (gap > 180 || d * lastD < 0) { acc = 0; held = false; speed = 0; }
+  const notch = Math.abs(d) >= 100 && d === lastD && gap > 40; lastD = d;
+  speed += (Math.abs(d) / Math.min(Math.max(gap, 8), 60) - speed) * .4;
+  if (held) {
+    peak = Math.max(peak, speed); if (low < 1e9 || speed < peak * .6) low = Math.min(low, speed);
+    if (t - heldAt > 500 && (notch || (low < peak * .6 && speed > low * 2.5 + .4))) { held = false; acc = 0; } else return;
+  }
+  acc += d; if (Math.abs(acc) <= 40 || performance.now() < busy) return;
+  step(Math.sign(acc)); acc = 0; held = true; heldAt = t; peak = speed; low = 1e9;
+}, { passive: false });
 cv.addEventListener('pointerdown', e => { down = true; sw = 0; sx = e.clientX; sy = e.clientY; });
 addEventListener('pointerup', e => { if (!down) return; down = false; const dx = e.clientX - sx, dy = e.clientY - sy, d = Math.abs(dx) > Math.abs(dy) ? dx : dy; sw = Math.abs(d); if (view === 'client' && sw > 45) step(d < 0 ? 1 : -1); });
 addEventListener('pointercancel', () => down = false);
